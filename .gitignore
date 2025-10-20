@@ -1,0 +1,21 @@
+# Dependencies
+/vendor/
+
+# Composer
+composer.phar
+
+# PHPUnit
+.phpunit.cache/
+coverage.xml
+
+# PHP-CS-Fixer
+.php-cs-fixer.cache
+
+# PHPStan
+/build/
+
+# IDE & OS files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

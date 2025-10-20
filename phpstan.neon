@@ -1,0 +1,14 @@
+includes:
+    - vendor/nunomaduro/larastan/extension.neon
+
+parameters:
+    level: 7
+    paths:
+        - src
+    temporaryDir: build/phpstan
+    checkMissingIterableValueType: false
+    ignoreErrors:
+        # Legacy Guzzle response object methods used in the package
+        - '#Call to an undefined method object::[a-zA-Z0-9_]+\(\)#'
+        # Unqualified Exception type hints in catch blocks
+        - '#Class .+\\Exception not found#'
