@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Restcountries implementation of PhonesInterface.
  */
@@ -8,6 +9,7 @@ namespace Maxyc\Laravel\Geography\Services\Phones;
 use Maxyc\Laravel\Geography\Geography;
 use Maxyc\Laravel\Geography\Services\Http\HttpInterface;
 use Maxyc\Laravel\Geography\Services\Countries\CountriesInterface;
+use Throwable;
 
 /**
  * Class RestcountriesPhones
@@ -22,23 +24,23 @@ class RestcountriesPhones extends Geography implements PhonesInterface {
 	/**
 	 * Http service holder.
 	 *
-	 * @var $http
+	 * @var HttpInterface
 	 */
-	protected $http;
+	protected HttpInterface $http;
 
 	/**
 	 * Countries service holder.
 	 *
-	 * @var $countries
+	 * @var CountriesInterface
 	 */
-	protected $countries;
+	protected CountriesInterface $countries;
 
 	/**
 	 * URL holder.
 	 *
-	 * @var $url
+	 * @var string
 	 */
-	protected $url = 'http://restcountries.eu/rest/v1';
+	protected string $url = 'http://restcountries.eu/rest/v1';
 
 	/**
 	 * Constructor.
@@ -55,7 +57,7 @@ class RestcountriesPhones extends Geography implements PhonesInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function codes()
+	public function codes(): ?array
 	{
 		$codes = $this->getCache('phone_codes');
 
@@ -66,18 +68,16 @@ class RestcountriesPhones extends Geography implements PhonesInterface {
 				$codes = array();
 				$countries = $this->countries->all();
 
-				if($countries && ! empty($countries))
+				if(!empty($countries))
 				{
 					$response = $this->http->client()->get($this->url);
 					$result   = $this->http->result($response);
 
 					if($result)
 					{
-						$result = $response->json();
-
 						foreach($result as $country)
 						{
-							if(array_key_exists($country['alpha2Code'], $countries))
+							if(is_array($country) && array_key_exists('alpha2Code', $country) && array_key_exists($country['alpha2Code'], $countries))
 							{
 								if(isset($country['callingCodes'][0]) && ! empty($country['callingCodes'][0]))
 								{
@@ -89,9 +89,9 @@ class RestcountriesPhones extends Geography implements PhonesInterface {
 				}
 
 				if(empty($codes))
-					$codes = false;
+					$codes = null;
 			}
-			catch(Exception $exception)
+			catch(Throwable $exception)
 			{
 				\Log::error($exception->getMessage());
 			}
@@ -105,7 +105,7 @@ class RestcountriesPhones extends Geography implements PhonesInterface {
 	 *
 	 * @param string $country Country code
 	 */
-	public function code($country)
+	public function code(string $country): ?string
 	{
 		$codes = $this->codes();
 
@@ -117,7 +117,7 @@ class RestcountriesPhones extends Geography implements PhonesInterface {
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 }

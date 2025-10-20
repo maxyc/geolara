@@ -1,9 +1,12 @@
 <?php
+declare(strict_types=1);
 /**
  * CookieTrait allow to cache and get cached data.
  */
 
 namespace Maxyc\Laravel\Geography;
+
+use Illuminate\Support\Facades\Cookie;
 
 /**
  * Class CookieTrait
@@ -13,20 +16,21 @@ namespace Maxyc\Laravel\Geography;
 trait CookieTrait {
 
 	/**
-	 * Get data from the cookied.
+	 * Get data from the cookie.
 	 *
 	 * @param string $index
 	 *
-	 * @return bool|array
+	 * @return array|null
 	 */
-	public function getCookie($index)
+	public function getCookie(string $index): ?array
 	{
-		if(\Cookie::has($index))
+		if(Cookie::has($index))
 		{
-			return unserialize(\Cookie::get($index));
+			$value = unserialize((string) Cookie::get($index));
+			return is_array($value) ? $value : null;
 		}
 
-		return false;
+		return null;
 	}
 
 	/**
@@ -34,11 +38,11 @@ trait CookieTrait {
 	 *
 	 * @param string $index
 	 * @param array $data
-	 * @param bool|int $period Hours
+	 * @param int|false $period Hours
 	 *
 	 * @return bool
 	 */
-	public function setCookie($index, $data, $period = false)
+	public function setCookie(string $index, array $data, int|false $period = false): bool
 	{
 		if( ! $this->getCookie($index))
 		{
@@ -46,7 +50,7 @@ trait CookieTrait {
 
 			if( ! $period)
 			{
-				\Cookie::forever($index, $data);
+				Cookie::forever($index, $data);
 			}
 		}
 

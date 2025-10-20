@@ -1,9 +1,12 @@
 <?php
+declare(strict_types=1);
 /**
  * CacheTrait allow to cache and get cached data.
  */
 
 namespace Maxyc\Laravel\Geography;
+
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Class CacheTrait
@@ -17,16 +20,17 @@ trait CacheTrait {
 	 *
 	 * @param string $index
 	 *
-	 * @return bool|array
+	 * @return array|null
 	 */
-	public function getCache($index)
+	public function getCache(string $index): ?array
 	{
-		if(\Cache::has($index))
+		if(Cache::has($index))
 		{
-			return unserialize(\Cache::get($index));
+			$value = unserialize((string) Cache::get($index));
+			return is_array($value) ? $value : null;
 		}
 
-		return false;
+		return null;
 	}
 
 	/**
@@ -34,11 +38,11 @@ trait CacheTrait {
 	 *
 	 * @param string $index
 	 * @param array $data
-	 * @param bool|int $period Hours
+	 * @param int|false $period Hours
 	 *
 	 * @return bool
 	 */
-	public function setCache($index, $data, $period = false)
+	public function setCache(string $index, array $data, int|false $period = false): bool
 	{
 		if( ! $this->getCache($index))
 		{
@@ -46,7 +50,7 @@ trait CacheTrait {
 
 			if( ! $period)
 			{
-				\Cache::forever($index, $data);
+				Cache::forever($index, $data);
 			}
 		}
 

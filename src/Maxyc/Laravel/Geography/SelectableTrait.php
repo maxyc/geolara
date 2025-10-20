@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * SelectableTrait allow to prepare data for selects.
  */
@@ -15,13 +16,13 @@ trait SelectableTrait {
 	/**
 	 * Prepare data for select.
 	 *
-	 * @param array $data
+	 * @param array|null $data
 	 * @param string $provider
 	 * @param string $service
 	 *
 	 * @return array
 	 */
-	public function prepareSelect($data, $provider, $service)
+	public function prepareSelect(?array $data, string $provider, string $service): array
 	{
 		$countries = array();
 
@@ -29,10 +30,13 @@ trait SelectableTrait {
 		{
 			foreach($data as $item)
 			{
-				$key = config('geography.providers.' . $provider . '.services.' . $service . '.key');
-				$title = config('geography.providers.' . $provider . '.services.' . $service . '.title');
+				$key = config('geography.providers.' . $provider . '.services.' . $service . '.key', null) ?? '';
+				$title = config('geography.providers.' . $provider . '.services.' . $service . '.title', null) ?? '';
 
-				$countries[$item[$key]] = $item[$title];
+				if($key !== '' && $title !== '' && is_array($item) && isset($item[$key], $item[$title]))
+				{
+					$countries[$item[$key]] = $item[$title];
+				}
 			}
 		}
 

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Interface of Phones service.
  */
@@ -15,18 +16,18 @@ interface PhonesInterface {
 	/**
 	 * Get list of countries phone codes.
 	 *
-	 * @return bool|array
+	 * @return array|null
 	 */
-	public function codes();
+	public function codes(): ?array;
 
 	/**
 	 * Get phone code of a country.
 	 *
 	 * @param string $country Country code
 	 *
-	 * @return bool|string
+	 * @return string|null
 	 */
-	public function code($country);
+	public function code(string $country): ?string;
 
 }
 

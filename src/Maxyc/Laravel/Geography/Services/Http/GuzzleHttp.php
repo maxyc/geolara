@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Guzzle implementation of HttpInterface.
  */
@@ -6,7 +7,8 @@
 namespace Maxyc\Laravel\Geography\Services\Http;
 
 use Maxyc\Laravel\Geography\Geography;
-use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * Class GuzzleHttp
@@ -18,14 +20,14 @@ class GuzzleHttp extends Geography implements HttpInterface {
 	/**
 	 * Client holder.
 	 *
-	 * @var $client
+	 * @var ClientInterface
 	 */
-	protected $client;
+	protected ClientInterface $client;
 
 	/**
 	 * Constructor.
 	 */
-	public function __construct(Client $client)
+	public function __construct(ClientInterface $client)
 	{
 		$this->client = $client;
 	}
@@ -33,7 +35,7 @@ class GuzzleHttp extends Geography implements HttpInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function client()
+	public function client(): ClientInterface
 	{
 		return $this->client;
 	}
@@ -41,21 +43,24 @@ class GuzzleHttp extends Geography implements HttpInterface {
 	/**
 	 * {@inheritdoc}
 	 *
-	 * @param object $response
+	 * @param ResponseInterface $response
 	 */
-	public function result($response)
+	public function result(ResponseInterface $response): ?array
 	{
-		if($response->getStatusCode() == 200)
+		if($response->getStatusCode() === 200)
 		{
-			$result = $response->json();
-
-			if(is_array($result) && count($result) > 0)
+			$body = (string) $response->getBody();
+			if($body !== '')
 			{
-				return $result;
+				$result = json_decode($body, true);
+				if(is_array($result) && count($result) > 0)
+				{
+					return $result;
+				}
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 }

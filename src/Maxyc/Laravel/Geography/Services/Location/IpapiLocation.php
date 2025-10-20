@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Ipapi implementation of LocationInterface.
  */
@@ -7,6 +8,7 @@ namespace Maxyc\Laravel\Geography\Services\Location;
 
 use Maxyc\Laravel\Geography\Geography;
 use Maxyc\Laravel\Geography\Services\Http\HttpInterface;
+use Throwable;
 
 /**
  * Class IpapiLocation
@@ -20,16 +22,16 @@ class IpapiLocation extends Geography implements LocationInterface {
 	/**
 	 * Http service holder.
 	 *
-	 * @var $http
+	 * @var HttpInterface
 	 */
-	protected $http;
+	protected HttpInterface $http;
 
 	/**
 	 * URL holder.
 	 *
-	 * @var $url
+	 * @var string
 	 */
-	protected $url = 'http://ip-api.com/json/';
+	protected string $url = 'http://ip-api.com/json/';
 
 	/**
 	 * Constructor.
@@ -42,7 +44,7 @@ class IpapiLocation extends Geography implements LocationInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function my()
+	public function my(): ?array
 	{
 		$location = $this->query();
 
@@ -52,15 +54,15 @@ class IpapiLocation extends Geography implements LocationInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function ip()
+	public function ip(): string
 	{
-		return \Request::getClientIp();
+		return (string) \Request::getClientIp();
 	}
 
 	/**
 	 * {@inheritdoc}
 	 */
-	public function query()
+	public function query(): ?array
 	{
 		$location = $this->getCookie('location_' . $this->ip());
 
@@ -78,7 +80,7 @@ class IpapiLocation extends Geography implements LocationInterface {
 					$this->setCookie('location_' . $this->ip(), $location);
 				}
 			}
-			catch(\Exception $exception)
+			catch(Throwable $exception)
 			{
 				\Log::error($exception->getMessage());
 			}

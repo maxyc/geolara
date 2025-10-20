@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Geonames implementation of CountriesInterface.
  */
@@ -7,6 +8,7 @@ namespace Maxyc\Laravel\Geography\Services\Countries;
 
 use Maxyc\Laravel\Geography\Geography;
 use Maxyc\Laravel\Geography\Services\Http\HttpInterface;
+use Throwable;
 
 /**
  * Class GeonamesCountries
@@ -21,23 +23,23 @@ class GeonamesCountries extends Geography implements CountriesInterface {
 	/**
 	 * Http service holder.
 	 *
-	 * @var $http
+	 * @var HttpInterface
 	 */
-	protected $http;
+	protected HttpInterface $http;
 
 	/**
 	 * URL holder.
 	 *
-	 * @var $url
+	 * @var string
 	 */
-	protected $url = 'http://api.geonames.org/';
+	protected string $url = 'http://api.geonames.org/';
 
 	/**
 	 * Params holder.
 	 *
-	 * @var $params
+	 * @var string
 	 */
-	protected $params = '';
+	protected string $params = '';
 
 	/**
 	 * Constructor.
@@ -45,15 +47,15 @@ class GeonamesCountries extends Geography implements CountriesInterface {
 	public function __construct(HttpInterface $http)
 	{
 		$this->http = $http;
-		$this->params = 'username=' . config('geography.providers.Geonames.username') . '&lang=' . \App::getLocale();
+		$this->params = 'username=' . (string) config('geography.providers.Geonames.username', '') . '&lang=' . (string) \App::getLocale();
 	}
 
 	/**
 	 * {@inheritdoc}
 	 */
-	public function all()
+	public function all(): ?array
 	{
-		$countries = $this->getCache('countries_' . \App::getLocale());
+		$countries = $this->getCache('countries_' . (string) \App::getLocale());
 
 		if( ! $countries)
 		{
@@ -67,17 +69,22 @@ class GeonamesCountries extends Geography implements CountriesInterface {
 					$result = $result['geonames'];
 					$countries = array();
 
+					$keyColumn = config('geography.providers.Geonames.services.countries.key', null) ?? 'countryCode';
+
 					foreach($result as $country)
 					{
-						$countries[$country[config('geography.providers.Geonames.services.countries.key')]] = $country;
+						if(is_array($country) && isset($country[$keyColumn]))
+						{
+							$countries[$country[$keyColumn]] = $country;
+						}
 					}
 
-					$this->setCache('countries_' . \App::getLocale(), $countries);
+					$this->setCache('countries_' . (string) \App::getLocale(), $countries);
 
 					return $countries;
 				}
 			}
-			catch(Exception $exception)
+			catch(Throwable $exception)
 			{
 				\Log::error($exception->getMessage());
 			}
@@ -89,18 +96,18 @@ class GeonamesCountries extends Geography implements CountriesInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function allSelect()
+	public function allSelect(): array
 	{
-		$countries = $this->getCache('countries_select_' . \App::getLocale());
+		$countries = $this->getCache('countries_select_' . (string) \App::getLocale());
 
 		if( ! $countries)
 		{
 			$countries = $this->prepareSelect($this->all(), 'Geonames', 'countries');
 
-			$this->setCache('countries_select_' . \App::getLocale(), $countries);
+			$this->setCache('countries_select_' . (string) \App::getLocale(), $countries);
 		}
 
-		return $countries;
+		return $countries ?? array();
 	}
 
 	/**
@@ -108,7 +115,7 @@ class GeonamesCountries extends Geography implements CountriesInterface {
 	 *
 	 * @param string $key
 	 */
-	public function get($key)
+	public function get(string $key): ?array
 	{
 		$countries = $this->all();
 
@@ -117,7 +124,7 @@ class GeonamesCountries extends Geography implements CountriesInterface {
 			return $countries[$key];
 		}
 
-		return false;
+		return null;
 	}
 
 }
