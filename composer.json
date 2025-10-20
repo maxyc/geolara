@@ -9,11 +9,33 @@
         }
     ],
     "require": {
-        "guzzlehttp/guzzle": "*"
+        "php": "^8.1",
+        "illuminate/support": "^10.0",
+        "guzzlehttp/guzzle": "^7.5"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0",
+        "phpunit/phpunit": "^10.0",
+        "nunomaduro/larastan": "^2.9",
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "maglnet/composer-require-checker": "^4.9"
     },
     "autoload": {
-        "psr-0": {
-            "Maxyc": "src/"
+        "psr-4": {
+            "Maxyc\\": "src/Maxyc/"
         }
-    }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "analyse": "phpstan analyse",
+        "cs": "php-cs-fixer fix --diff --dry-run",
+        "test": "phpunit",
+        "audit": "composer audit"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }
