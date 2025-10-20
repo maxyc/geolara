@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Interface of Countries service.
  */
@@ -15,25 +16,25 @@ interface CountriesInterface {
 	/**
 	 * Get list of all available countries.
 	 *
-	 * @return array|bool
+	 * @return array|null
 	 */
-	public function all();
+	public function all(): ?array;
 
 	/**
 	 * Get all countries for select input.
 	 *
 	 * @return array
 	 */
-	public function allSelect();
+	public function allSelect(): array;
 
 	/**
 	 * Get particular country data.
 	 *
 	 * @param string $key
 	 *
-	 * @return array|bool
+	 * @return array|null
 	 */
-	public function get($key);
+	public function get(string $key): ?array;
 
 }
 

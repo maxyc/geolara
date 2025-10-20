@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Interface of Location service.
  */
@@ -15,23 +16,23 @@ interface LocationInterface {
 	/**
 	 * Get my location.
 	 *
-	 * @return bool|array
+	 * @return array|null
 	 */
-	public function my();
+	public function my(): ?array;
 
 	/**
 	 * Get visitor IP.
 	 *
 	 * @return string
 	 */
-	public function ip();
+	public function ip(): string;
 
 	/**
 	 * Query the API.
 	 *
-	 * @return bool
+	 * @return array|null
 	 */
-	public function query();
+	public function query(): ?array;
 
 }
 

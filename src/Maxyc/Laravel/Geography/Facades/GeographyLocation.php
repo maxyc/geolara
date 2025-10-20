@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Facade for Location service.
  */
@@ -19,7 +20,7 @@ class GeographyLocation extends Facade {
 	 *
 	 * @return string
 	 */
-	protected static function getFacadeAccessor()
+	protected static function getFacadeAccessor(): string
 	{
 		return 'location';
 	}

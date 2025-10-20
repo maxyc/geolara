@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Facade for Countries service.
  */
@@ -19,7 +20,7 @@ class GeographyCountries extends Facade {
 	 *
 	 * @return string
 	 */
-	protected static function getFacadeAccessor()
+	protected static function getFacadeAccessor(): string
 	{
 		return 'countries';
 	}

@@ -1,9 +1,13 @@
 <?php
+declare(strict_types=1);
 /**
  * Interface of Http service.
  */
 
 namespace Maxyc\Laravel\Geography\Services\Http;
+
+use GuzzleHttp\ClientInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * Interface HttpInterface
@@ -15,18 +19,18 @@ interface HttpInterface {
 	/**
 	 * Access HTTP client.
 	 *
-	 * @return object
+	 * @return ClientInterface
 	 */
-	public function client();
+	public function client(): ClientInterface;
 
 	/**
 	 * Prepare response result.
 	 *
-	 * @param object $response
+	 * @param ResponseInterface $response
 	 *
-	 * @return array|bool
+	 * @return array|null
 	 */
-	public function result($response);
+	public function result(ResponseInterface $response): ?array;
 
 }
 
